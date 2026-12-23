@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marching Cubes</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+body{margin:0;background:#0c1518}
+a{color:#d6dbd6}a:hover{color:#f4f7f3}
+a:focus-visible{outline:2px solid #f4f7f3;outline-offset:4px}
+.btn:hover{background:#f4f7f3 !important;color:#0c1518 !important}
+.hero{background:#0c1518 url(images/home-vancouver.webp) no-repeat center bottom / 1600px auto;image-rendering:pixelated}
+@media (min-width:1601px){.hero{background-image:url(images/home-vancouver-wide.webp);background-size:max(1920px,100%) auto}}
+.cube{background:#0c1518 url(images/home-cube.webp) no-repeat center top -40px / max(1920px,100%) auto;image-rendering:pixelated}
+.slate{background:url(images/fade-in.webp) repeat-x top / 16px 320px,url(images/fade-out.webp) repeat-x bottom / 16px 320px,#22323a;image-rendering:pixelated}
+.coast{background:#0c1518 url(images/home-orcas.webp) no-repeat center bottom / 1600px auto;image-rendering:pixelated}
+@media (min-width:1601px){.coast{background-image:url(images/home-orcas-wide.webp);background-size:max(1920px,100%) auto}}
+.tl{position:relative;margin-top:72px;padding-top:56px}
+.tl ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:24px}
+.rail{position:absolute;left:0;right:0;top:55px;height:2px;background:#455a66}
+.fill{width:100%;height:100%;background:#d6dbd6}
+.cube-run{position:absolute;left:0;top:0;width:30px;height:30px;background:#d6dbd6;display:none;z-index:2}
+.play .cube-run{display:block}
+.step{position:relative;padding-top:36px}
+.node{position:absolute;left:0;top:0;transform:translateY(-50%)}
+.body{transition:opacity .45s}.play .step:not(.on) .body{opacity:.7}
+.tlbtn:hover{background:#d6dbd6 !important;color:#0c1518 !important}.tlbtn:focus-visible{outline:2px solid #f4f7f3;outline-offset:4px}
+.menu{display:none}.fl:hover{color:#f4f7f3 !important}
+@media (max-width:860px){.navlinks{display:none !important}.menu{display:inline-block}}
+@media (max-width:1000px){
+.hero{min-height:0 !important;padding-bottom:540px !important;background-size:1100px auto;background-position:62% bottom}
+.cube{min-height:0 !important;padding-bottom:590px !important;background-size:1100px auto;background-position:left 61% bottom -20px}
+.tl{padding:0 0 0 48px;margin-top:56px}.tl ol{grid-template-columns:1fr;gap:44px}
+.rail{left:31px;right:auto;top:0;bottom:0;width:2px;height:auto}
+.step{padding-top:0}.node{left:-16px;top:13px;transform:translate(-50%,-50%)}
+.coast{min-height:0 !important;padding-bottom:600px !important;background-size:1100px auto;background-position:28% bottom}
+}
+</style>
+</head>
+<body>
+<div style="background: #0c1518; color: #b3bfc0; font-family: Archivo, system-ui, sans-serif; font-size: 18px; line-height: 1.6; overflow: hidden">
+
+<section class="hero" style="min-height: max(1300px, 78vw); box-sizing: border-box; padding: 0 0 120px">
+<div style="max-width: 1312px; margin: 0 auto; padding: 0 24px">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 0">
+<span style="font-size: 20px; font-weight: 600; color: #d6dbd6; letter-spacing: -0.01em; white-space: nowrap">Marching Cubes</span>
+<nav aria-label="Main" style="display: flex; align-items: center; gap: clamp(14px, 2.3vw, 32px); font-size: 16px">
+<span class="navlinks" style="display: flex; gap: 32px">
+<a href="services.html" style="text-decoration: none; padding: 10px 0">Services</a>
+<a href="who-we-help.html" style="text-decoration: none; padding: 10px 0">Who we help</a>
+<a href="insights.html" style="text-decoration: none; padding: 10px 0">Insights</a>
+<a href="about.html" style="text-decoration: none; padding: 10px 0">About</a>
+</span>
+<a class="menu" href="#site-footer" style="text-decoration: none; padding: 10px 0">Menu</a>
+<a href="https://cal.com/juan-lara/30min" style="text-decoration: none; padding: 10px 18px; border: 1px solid #778994; border-radius: 2px; white-space: nowrap; background: #0c1518">Book a call</a>
+</nav>
+</header>
+<div style="max-width: 1000px; margin: 0 auto; padding-top: 72px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px">
+<h1 style="margin: 0; font-size: clamp(38px, 5vw, 76px); line-height: 1; font-weight: 600; letter-spacing: -0.025em; color: #d6dbd6; text-wrap: balance">Turn the audience you have into booked sales calls</h1>
+<p style="margin: 0; max-width: 866px; font-size: 20px; line-height: 1.5">We build and run one live webinar a month for coaches and founders.<br>You show up, teach and the right people book a call.</p>
+<a class="btn" href="https://cal.com/juan-lara/30min" style="text-decoration: none; background: #d6dbd6; color: #0c1518; font-weight: 600; padding: 16px 26px; border-radius: 2px">Book a 30-minute fit call</a>
+<p style="margin: 0; max-width: 620px; font-size: 16px; line-height: 1.5; color: #d6dbd6">Built to add 10 to 20 high-ticket sales calls a month, with no ad spend.</p>
+</div>
+</div>
+</section>
+
+<section class="cube" style="min-height: max(980px, 53vw); box-sizing: border-box; padding: 150px 0 120px">
+<div style="max-width: 1312px; margin: 0 auto; padding: 0 24px">
+<div style="max-width: 580px; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0; font-size: clamp(36px, 4.2vw, 60px); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em; color: #d6dbd6">People are watching.<br>They have nowhere<br>to go next.</h2>
+<div style="max-width: 430px; display: flex; flex-direction: column; gap: 20px; font-size: 19px; line-height: 1.55">
+<p style="margin: 0">You post every day. You answer the same questions in DMs for hours. A launch goes well once or twice a year, and then it goes quiet again.</p>
+<p style="margin: 0">The audience is real and so is the offer. What's missing is one place where people can spend an hour with you and decide to talk.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-label="Marching Cubes film" style="padding: 32px 0 24px">
+<div style="max-width: 1280px; margin: 0 auto">
+<video id="film" src="video/marching-cubes-film.mp4" poster="images/film-poster.webp" controls loop muted playsinline preload="none" aria-label="One-minute silent film. Coaches get stuck answering DMs and miss some of them. A done-for-you webinar turns the audience they already have into booked sales calls." style="display: block; width: 100%; aspect-ratio: 16 / 9; background: #0c1518"></video>
+</div>
+</section>
+
+<section style="padding: 88px 0 72px">
+<div style="max-width: 1312px; margin: 0 auto; padding: 0 24px">
+<div style="max-width: 760px; display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; font-size: clamp(36px, 4.2vw, 60px); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em; color: #d6dbd6; text-wrap: balance">Scattered points, one solid shape</h2>
+<p style="margin: 0; max-width: 620px; font-size: 19px">Marching cubes is a classic 3D graphics algorithm. It takes a cloud of loose data points and finds the solid surface hiding inside. We do the same with attention.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 48px 40px; margin-top: 56px">
+<div>
+<img src="images/step-points.webp" alt="A loose cloud of scattered points" style="display: block; width: 100%; max-width: 400px; aspect-ratio: 1; margin: 0 auto">
+<h3 style="margin: 20px 0 8px; font-size: 24px; line-height: 1.25; font-weight: 600; color: #d6dbd6">Your audience today</h3>
+<p style="margin: 0">Followers, story views, an email list and open DMs, all in different places.</p>
+</div>
+<div>
+<img src="images/step-lattice.webp" alt="The same points joined into a wireframe cube" style="display: block; width: 100%; max-width: 400px; aspect-ratio: 1; margin: 0 auto">
+<h3 style="margin: 20px 0 8px; font-size: 24px; line-height: 1.25; font-weight: 600; color: #d6dbd6">One live webinar</h3>
+<p style="margin: 0">Sixty minutes where they learn how you work and hear why it works for people like them.</p>
+</div>
+<div>
+<img src="images/step-solid.webp" alt="The finished cube as solid rock" style="display: block; width: 100%; max-width: 400px; aspect-ratio: 1; margin: 0 auto">
+<h3 style="margin: 20px 0 8px; font-size: 24px; line-height: 1.25; font-weight: 600; color: #d6dbd6">A calendar with calls on it</h3>
+<p style="margin: 0">The people who are ready book a time, already knowing what you do and how you do it.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="what" class="slate" style="padding: 150px 0 165px">
+<div style="max-width: 1312px; margin: 0 auto; padding: 0 24px">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 80px; align-items: flex-end; justify-content: space-between">
+<h2 style="margin: 0; font-size: clamp(36px, 4.2vw, 60px); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em; color: #d6dbd6">You teach.<br>We handle the rest.</h2>
+<div style="max-width: 440px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<p style="margin: 0; font-size: 19px">Here's one webinar from the first call to the last clip, and the few moments we need you for.</p>
+<button type="button" class="tlbtn" id="timeline-toggle" style="font: 500 16px/1 Archivo, system-ui, sans-serif; color: #d6dbd6; background: transparent; border: 1px solid #778994; border-radius: 2px; padding: 14px 18px; min-height: 44px; cursor: pointer">Pause</button>
+</div>
+</div>
+<div class="tl" id="timeline">
+<div class="rail" aria-hidden="true"><div class="fill"></div></div>
+<div class="cube-run" aria-hidden="true"></div>
+<ol>
+<li class="step"><span class="node" aria-hidden="true" style="width: 16px; height: 16px; background: #d6dbd6; box-sizing: border-box"></span>
+<div class="body"><div style="display: flex; align-items: center; gap: 12px; min-height: 26px; margin: 0 0 14px"><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.3; font-weight: 500; color: #b3bfc0">Day 1</p><span style="background: #d6dbd6; color: #0c1518; font-size: 14px; line-height: 1; font-weight: 600; padding: 6px 9px; border-radius: 2px">You</span></div>
+<h3 style="margin: 0 0 10px; font-size: 20px; line-height: 1.2; font-weight: 600; color: #d6dbd6">Topic call</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">45 minutes together to pick the one problem your best clients want solved.</p></div></li>
+<li class="step"><span class="node" aria-hidden="true" style="width: 10px; height: 10px; background: #22323a; border: 2px solid #778994; box-sizing: border-box"></span>
+<div class="body"><div style="display: flex; align-items: center; gap: 12px; min-height: 26px; margin: 0 0 14px"><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.3; font-weight: 500; color: #b3bfc0">Week 1</p><span style="color: #b3bfc0; font-size: 14px; line-height: 1; padding: 6px 0">Us</span></div>
+<h3 style="margin: 0 0 10px; font-size: 20px; line-height: 1.2; font-weight: 600; color: #d6dbd6">Page and emails</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">Registration page, invitations, reminders and texts, all built and tested.</p></div></li>
+<li class="step"><span class="node" aria-hidden="true" style="width: 10px; height: 10px; background: #22323a; border: 2px solid #778994; box-sizing: border-box"></span>
+<div class="body"><div style="display: flex; align-items: center; gap: 12px; min-height: 26px; margin: 0 0 14px"><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.3; font-weight: 500; color: #b3bfc0">Week 2</p><span style="color: #b3bfc0; font-size: 14px; line-height: 1; padding: 6px 0">Us</span></div>
+<h3 style="margin: 0 0 10px; font-size: 20px; line-height: 1.2; font-weight: 600; color: #d6dbd6">Script and slides</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">Written in your voice. You give us one round of feedback.</p></div></li>
+<li class="step"><span class="node" aria-hidden="true" style="width: 16px; height: 16px; background: #d6dbd6; box-sizing: border-box"></span>
+<div class="body"><div style="display: flex; align-items: center; gap: 12px; min-height: 26px; margin: 0 0 14px"><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.3; font-weight: 500; color: #b3bfc0">Week 3</p><span style="background: #d6dbd6; color: #0c1518; font-size: 14px; line-height: 1; font-weight: 600; padding: 6px 9px; border-radius: 2px">You</span></div>
+<h3 style="margin: 0 0 10px; font-size: 20px; line-height: 1.2; font-weight: 600; color: #d6dbd6">Rehearsal</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">One run-through, 30 to 45 minutes, to fix the timing and the tech.</p></div></li>
+<li class="step"><span class="node" aria-hidden="true" style="width: 16px; height: 16px; background: #d6dbd6; box-sizing: border-box"></span>
+<div class="body"><div style="display: flex; align-items: center; gap: 12px; min-height: 26px; margin: 0 0 14px"><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.3; font-weight: 500; color: #b3bfc0">Live day</p><span style="background: #d6dbd6; color: #0c1518; font-size: 14px; line-height: 1; font-weight: 600; padding: 6px 9px; border-radius: 2px">You</span></div>
+<h3 style="margin: 0 0 10px; font-size: 26px; line-height: 1.2; font-weight: 600; color: #d6dbd6">You teach</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">Sixty minutes. We run the tech, watch the chat and share your call link.</p></div></li>
+<li class="step"><span class="node" aria-hidden="true" style="width: 10px; height: 10px; background: #22323a; border: 2px solid #778994; box-sizing: border-box"></span>
+<div class="body"><div style="display: flex; align-items: center; gap: 12px; min-height: 26px; margin: 0 0 14px"><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.3; font-weight: 500; color: #b3bfc0">Next day</p><span style="color: #b3bfc0; font-size: 14px; line-height: 1; padding: 6px 0">Us</span></div>
+<h3 style="margin: 0 0 10px; font-size: 20px; line-height: 1.2; font-weight: 600; color: #d6dbd6">Replay and follow-up</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">Everyone who missed it gets the replay, and every booked call is tracked.</p></div></li>
+<li class="step"><span class="node" aria-hidden="true" style="width: 10px; height: 10px; background: #22323a; border: 2px solid #778994; box-sizing: border-box"></span>
+<div class="body"><div style="display: flex; align-items: center; gap: 12px; min-height: 26px; margin: 0 0 14px"><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.3; font-weight: 500; color: #b3bfc0">After</p><span style="color: #b3bfc0; font-size: 14px; line-height: 1; padding: 6px 0">Us</span></div>
+<h3 style="margin: 0 0 10px; font-size: 20px; line-height: 1.2; font-weight: 600; color: #d6dbd6">Reels and report</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">10 to 15 short clips from the recording, plus the numbers and what to improve.</p></div></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section id="how" style="padding: 80px 0">
+<div style="max-width: 1312px; margin: 0 auto; padding: 0 24px">
+<h2 style="margin: 0; max-width: 760px; font-size: clamp(36px, 4.2vw, 60px); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em; color: #d6dbd6; text-wrap: balance">Live in three weeks, then every month</h2>
+<ol style="list-style: none; margin: 64px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 40px">
+<li style="border-top: 8px solid #455a66; padding-top: 24px"><p style="margin: 0 0 12px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; color: #b3bfc0">Weeks 1 to 3</p><h3 style="margin: 0 0 8px; font-size: 28px; line-height: 1.2; font-weight: 600; color: #d6dbd6">Build</h3><p style="margin: 0">We set up the whole system with you and launch your first webinar.</p></li>
+<li style="border-top: 8px solid #778994; padding-top: 24px"><p style="margin: 0 0 12px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; color: #b3bfc0">Every month</p><h3 style="margin: 0 0 8px; font-size: 28px; line-height: 1.2; font-weight: 600; color: #d6dbd6">Go live</h3><p style="margin: 0">One webinar, with the promotion and follow-up handled for you.</p></li>
+<li style="border-top: 8px solid #d6dbd6; padding-top: 24px"><p style="margin: 0 0 12px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; color: #b3bfc0">After each one</p><h3 style="margin: 0 0 8px; font-size: 28px; line-height: 1.2; font-weight: 600; color: #d6dbd6">Improve</h3><p style="margin: 0">A short report on registrations, show-up rate, calls and closes, and what we'll change next time.</p></li>
+</ol>
+</div>
+</section>
+
+<section id="fit" class="slate" style="padding: 150px 0 160px">
+<div style="max-width: 1312px; margin: 0 auto; padding: 0 24px">
+<div style="display: flex; flex-wrap: wrap; gap: 32px 80px; align-items: flex-start">
+<h2 style="margin: 0; flex: 1 1 340px; font-size: clamp(36px, 4.2vw, 60px); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em; color: #d6dbd6; text-wrap: balance">Who is this for</h2>
+<ul style="flex: 1.5 1 480px; list-style: none; margin: 0; padding: 0; font-size: 21px; line-height: 1.45">
+<li style="padding: 20px 0; border-top: 1px solid #778994">You sell a coaching program or offer, ideally $2,000 or more</li>
+<li style="padding: 20px 0; border-top: 1px solid #778994">You have an audience or an email list to invite</li>
+<li style="padding: 20px 0; border-top: 1px solid #778994; border-bottom: 1px solid #778994">You, or a closer, can take 10 to 20 more calls a month</li>
+</ul>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 32px 80px; align-items: center; margin-top: 72px">
+<div style="flex: 1 1 340px"><img src="images/juan.webp" alt="Juan Carlos, founder of Marching Cubes" style="display: block; width: 100%; max-width: 480px; aspect-ratio: 1"></div>
+<div style="flex: 1.5 1 480px; display: flex; flex-direction: column; gap: 18px">
+<h3 style="margin: 0 0 4px; font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; color: #d6dbd6">Hi, I'm Juan&nbsp;</h3>
+<p style="margin: 0">I work at the intersection of content, sales, and go-to-market. I built and scaled a short-form video studio that worked with 20+ creators and drove 40M+ views, and I ran the full sales cycle for it myself, from outreach to close.</p>
+<p style="margin: 0">Now I run Marching Cubes, where I'm helping coaches and founders simplify lead capture and client acquisition through webinar systems.</p>
+<p style="margin: 6px 0 0"><a href="about.html" style="display: inline-block; padding: 8px 0; font-weight: 600; text-underline-offset: 5px; text-decoration-thickness: 1px">Read the full bio</a></p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="coast" style="min-height: max(1220px, 76vw); box-sizing: border-box; padding: 72px 0 0">
+<div style="max-width: 1312px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px">
+<h2 style="margin: 0; max-width: 860px; font-size: clamp(40px, 5.2vw, 76px); line-height: 1; font-weight: 600; letter-spacing: -0.025em; color: #f4f7f3; text-wrap: balance">Find out how many calls your audience could book</h2>
+<p style="margin: 0; max-width: 780px; font-size: 22px; line-height: 1.5; color: #d6dbd6; text-wrap: balance">A webinar pre-frames the methodology, handles objections at scale, and turns cold followers into pre-sold applicants before they ever speak to a closer.</p>
+<a class="btn" href="https://cal.com/juan-lara/30min" style="text-decoration: none; background: #d6dbd6; color: #0c1518; font-weight: 600; padding: 16px 26px; border-radius: 2px">Book a 30-minute fit call</a>
+</div>
+</section>
+
+<footer id="site-footer" style="padding: 56px 0 32px">
+<div style="max-width: 1312px; margin: 0 auto; padding: 0 24px; font-size: 16px; line-height: 1.5">
+<div style="display: flex; flex-wrap: wrap; gap: 40px 80px; border-top: 1px solid #455a66; padding-top: 40px">
+<div style="flex: 1 1 300px">
+<p style="margin: 0 0 8px; font-size: 20px; font-weight: 600; color: #d6dbd6">Marching Cubes</p>
+<p style="margin: 0; max-width: 300px">Live webinars for coaches and founders, built and run for you.</p>
+</div>
+<div style="flex: 2 1 480px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 32px 40px">
+<div>
+<h2 style="margin: 0 0 10px; font-size: 16px; line-height: 1.4; font-weight: 600; color: #d6dbd6">Services</h2>
+<ul style="list-style: none; margin: 0; padding: 0">
+<li><a class="fl" href="services.html" style="display: inline-block; padding: 6px 0; text-decoration: none; color: #b3bfc0">What we do</a></li>
+<li><a class="fl" href="free-pilot.html" style="display: inline-block; padding: 6px 0; text-decoration: none; color: #b3bfc0">Free pilot</a></li>
+<li></li>
+</ul>
+</div>
+<div>
+<h2 style="margin: 0 0 10px; font-size: 16px; line-height: 1.4; font-weight: 600; color: #d6dbd6">Company</h2>
+<ul style="list-style: none; margin: 0; padding: 0">
+<li><a class="fl" href="who-we-help.html" style="display: inline-block; padding: 6px 0; text-decoration: none; color: #b3bfc0">Who we help</a></li>
+<li><a class="fl" href="insights.html" style="display: inline-block; padding: 6px 0; text-decoration: none; color: #b3bfc0">Insights</a></li>
+<li><a class="fl" href="about.html" style="display: inline-block; padding: 6px 0; text-decoration: none; color: #b3bfc0">About</a></li>
+</ul>
+</div>
+<div>
+<h2 style="margin: 0 0 10px; font-size: 16px; line-height: 1.4; font-weight: 600; color: #d6dbd6">Contact</h2>
+<ul style="list-style: none; margin: 0; padding: 0">
+<li><a class="fl" href="contact.html" style="display: inline-block; padding: 6px 0; text-decoration: none; color: #b3bfc0">Contact</a></li>
+<li><a class="fl" href="https://cal.com/juan-lara/30min" style="display: inline-block; padding: 6px 0; text-decoration: none; color: #b3bfc0">Book a call</a></li>
+<li><a class="fl" href="mailto:juan@marchingcubes.io" style="display: inline-block; padding: 6px 0; text-decoration: none; color: #b3bfc0">juan@marchingcubes.io</a></li>
+<li></li>
+</ul>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 32px"><span>© 2026 Marching Cubes</span><span>Vancouver, BC</span></div>
+</div>
+</footer>
+</div>
+<script src="home.js"></script>
+</body>
+</html>
